@@ -1,8 +1,8 @@
-import { AppProvider } from "@shopify/shopify-app-react-router/react";
 import { useState } from "react";
 import { Form, useActionData, useLoaderData } from "react-router";
 import { login } from "../../shopify.server";
 import { loginErrorMessage } from "./error.server";
+import { POLARIS_URL } from "../../lib/polaris-url";
 
 export const loader = async ({ request }) => {
   const errors = loginErrorMessage(await login(request));
@@ -25,7 +25,10 @@ export default function Auth() {
   const { errors } = actionData || loaderData;
 
   return (
-    <AppProvider embedded={false}>
+    <>
+      {/* AppProvider now always loads App Bridge, which this standalone page
+          must not have, so the Polaris script is loaded directly. */}
+      <script src={POLARIS_URL}></script>
       <s-page>
         <Form method="post">
           <s-section heading="Log in">
@@ -42,6 +45,6 @@ export default function Auth() {
           </s-section>
         </Form>
       </s-page>
-    </AppProvider>
+    </>
   );
 }
